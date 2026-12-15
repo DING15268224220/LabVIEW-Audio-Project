@@ -1,0 +1,129 @@
+\relax 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand*\HyPL@Entry[1]{}
+\HyPL@Entry{0<</S/D>>}
+\HyPL@Entry{1<</S/D>>}
+\citation{dcase}
+\citation{piczak}
+\citation{cowling}
+\citation{tz}
+\citation{salamon}
+\citation{cover}
+\@writefile{toc}{\contentsline {section}{\numberline {1}引言}{2}{section.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.1}研究背景与意义}{2}{subsection.1.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.2}相关研究与方法选择}{2}{subsection.1.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.3}研究目标与实验设计}{3}{subsection.1.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {1.4}系统模块与成员分工}{3}{subsection.1.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces 项目成员分工及联调内容}}{3}{table.1}\protected@file@percent }
+\newlabel{tab:team}{{1}{3}{项目成员分工及联调内容}{table.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}系统总体设计与前面板操作}{4}{section.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}载入文件与核对读数}{4}{subsection.2.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces 鼓掌录音载入后的首页}}{4}{figure.1}\protected@file@percent }
+\newlabel{fig:home}{{1}{4}{鼓掌录音载入后的首页}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}单条识别与批量评测的操作流程}{4}{subsection.2.2}\protected@file@percent }
+\citation{ni}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}主程序状态机与模块间数据传递}{5}{subsection.2.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces 单条分析、训练与批量评测的数据流}}{5}{figure.2}\protected@file@percent }
+\newlabel{fig:route}{{2}{5}{单条分析、训练与批量评测的数据流}{figure.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces 主程序中跨步骤传递的类型定义}}{5}{table.2}\protected@file@percent }
+\newlabel{tab:state}{{2}{5}{主程序中跨步骤传递的类型定义}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}主 VI 与各子 VI 的用途}{6}{subsection.2.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces 主程序、音频处理与特征提取}}{6}{table.3}\protected@file@percent }
+\newlabel{tab:audioVI}{{3}{6}{主程序、音频处理与特征提取}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces 数据准备、近邻分类、评测与辅助程序}}{6}{table.4}\protected@file@percent }
+\newlabel{tab:modelVI}{{4}{6}{数据准备、近邻分类、评测与辅助程序}{table.4}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {3}声音分析与测量校核}{7}{section.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}单声道转换与直流分量去除}{7}{subsection.3.1}\protected@file@percent }
+\newlabel{eq:dc}{{1}{7}{单声道转换与直流分量去除}{equation.1}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces 预处理子程序中的求和、计数与逐点相减}}{7}{figure.3}\protected@file@percent }
+\newlabel{fig:Preprocess}{{3}{7}{预处理子程序中的求和、计数与逐点相减}{figure.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}直流偏置校正效果分析}{7}{subsection.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}帧长、帧移与频谱显示范围}{8}{subsection.3.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces 示例录音的整段波形与末帧单边幅度谱}}{8}{figure.4}\protected@file@percent }
+\newlabel{fig:analysis}{{4}{8}{示例录音的整段波形与末帧单边幅度谱}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces 分帧与窗函数生成的程序框图}}{8}{figure.5}\protected@file@percent }
+\newlabel{fig:Frame_Window}{{5}{8}{分帧与窗函数生成的程序框图}{figure.5}{}}
+\citation{harris}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}加窗、补零与幅度标定}{9}{subsection.3.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces 用 1\,kHz 正弦信号核对频率轴与幅度}}{9}{figure.6}\protected@file@percent }
+\newlabel{fig:tone}{{6}{9}{用 1\,kHz 正弦信号核对频率轴与幅度}{figure.6}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}时频特征提取与跨帧统计}{10}{section.4}\protected@file@percent }
+\newlabel{sec:feature}{{4}{10}{时频特征提取与跨帧统计}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}时域量的计算}{10}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}频谱的分布与边界}{10}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}主峰、质心和滚降频率的区别}{10}{subsection.4.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}跨帧汇总与特征排列}{11}{subsection.4.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces 逐列汇总与均值、标准差交错写入}}{11}{figure.7}\protected@file@percent }
+\newlabel{fig:Feature_Aggregate}{{7}{11}{逐列汇总与均值、标准差交错写入}{figure.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces 鼓掌样本的十二维特征及其保存顺序}}{11}{table.5}\protected@file@percent }
+\newlabel{tab:feat}{{5}{11}{鼓掌样本的十二维特征及其保存顺序}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}前面板读数与逐项复算}{12}{subsection.4.5}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces 鼓掌录音的六组特征统计量}}{12}{figure.8}\protected@file@percent }
+\newlabel{fig:features}{{8}{12}{鼓掌录音的六组特征统计量}{figure.8}{}}
+\citation{cover}
+\@writefile{toc}{\contentsline {section}{\numberline {5}单条录音的智能识别}{13}{section.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}训练表与特征标准化}{13}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}邻居排序、投票与未确定状态}{13}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}鼓掌样本的近邻排序与判决复核}{14}{subsection.5.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces $K=3$ 时鼓掌录音的识别结果}}{14}{figure.9}\protected@file@percent }
+\newlabel{fig:class}{{9}{14}{$K=3$ 时鼓掌录音的识别结果}{figure.9}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces 改变邻居数前后参与投票的训练录音}}{14}{table.6}\protected@file@percent }
+\newlabel{tab:nn}{{6}{14}{改变邻居数前后参与投票的训练录音}{table.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}识别结果的存储与复核}{15}{subsection.5.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces 保存子程序的字段组装及写入错误处理}}{15}{figure.10}\protected@file@percent }
+\newlabel{fig:Save_Result}{{10}{15}{保存子程序的字段组装及写入错误处理}{figure.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces 首页状态栏回显本次保存的文件名}}{15}{figure.11}\protected@file@percent }
+\newlabel{fig:saved}{{11}{15}{首页状态栏回显本次保存的文件名}{figure.11}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces 本次导出文件中一行数据的字段约定}}{15}{table.7}\protected@file@percent }
+\newlabel{tab:csv}{{7}{15}{本次导出文件中一行数据的字段约定}{table.7}{}}
+\citation{piczak}
+\@writefile{toc}{\contentsline {section}{\numberline {6}数据组织与参数选择}{16}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}样本扩充、去重与分组}{16}{subsection.6.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {8}{\ignorespaces 各集合的录音条数与分组数（括号内为组数）}}{16}{table.8}\protected@file@percent }
+\newlabel{tab:split}{{8}{16}{各集合的录音条数与分组数（括号内为组数）}{table.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}特征表与标签表的对应}{16}{subsection.6.2}\protected@file@percent }
+\citation{cawley}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}验证集自动寻优与手动调参}{17}{subsection.6.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces 单种距离下遍历邻居数的程序框图}}{17}{figure.12}\protected@file@percent }
+\newlabel{fig:KNN_Search}{{12}{17}{单种距离下遍历邻居数的程序框图}{figure.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces 欧氏距离下的验证曲线与当前参数的评测结果}}{17}{figure.13}\protected@file@percent }
+\newlabel{fig:sweep}{{13}{17}{欧氏距离下的验证曲线与当前参数的评测结果}{figure.13}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}验证结果与曲线后段的零值}{18}{subsection.6.4}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {9}{\ignorespaces 不同距离与邻居数下的验证结果（每组 86 条）}}{18}{table.9}\protected@file@percent }
+\newlabel{tab:grid}{{9}{18}{不同距离与邻居数下的验证结果（每组 86 条）}{table.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces 曼哈顿距离、$K=3$ 时的验证集混淆矩阵}}{18}{figure.14}\protected@file@percent }
+\newlabel{fig:validation}{{14}{18}{曼哈顿距离、$K=3$ 时的验证集混淆矩阵}{figure.14}{}}
+\citation{sokolova}
+\@writefile{toc}{\contentsline {section}{\numberline {7}评测方法与实验结果}{19}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}从逐条预测到混淆矩阵}{19}{subsection.7.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces 正确数统计、混淆矩阵累加与分类别召回率计算}}{19}{figure.15}\protected@file@percent }
+\newlabel{fig:Evaluate}{{15}{19}{正确数统计、混淆矩阵累加与分类别召回率计算}{figure.15}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}批量结果与单文件路径的交叉检查}{19}{subsection.7.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.3}固定参数后的测试结果}{20}{subsection.7.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces 测试集的四类混淆矩阵、总体准确率及各类召回率}}{20}{figure.16}\protected@file@percent }
+\newlabel{fig:test}{{16}{20}{测试集的四类混淆矩阵、总体准确率及各类召回率}{figure.16}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {10}{\ignorespaces 依据测试集混淆矩阵计算的各类别指标}}{20}{table.10}\protected@file@percent }
+\newlabel{tab:result}{{10}{20}{依据测试集混淆矩阵计算的各类别指标}{table.10}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}误判分析与系统边界}{21}{section.8}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}鼓掌误报与近邻距离分析}{21}{subsection.8.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces 音乐文件 {\rmfamily  \upshape music_f4_s04_p05.wav} 被判为鼓掌}}{21}{figure.17}\protected@file@percent }
+\newlabel{fig:errorcase}{{17}{21}{音乐文件 \code {music_f4_s04_p05.wav} 被判为鼓掌}{figure.17}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {11}{\ignorespaces 两条候选近邻对曼哈顿距离的分项贡献}}{21}{table.11}\protected@file@percent }
+\newlabel{tab:contrib}{{11}{21}{两条候选近邻对曼哈顿距离的分项贡献}{table.11}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}输入异常与边界测试}{22}{subsection.8.2}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {12}{\ignorespaces 功能测试文件及主程序响应}}{22}{table.12}\protected@file@percent }
+\newlabel{tab:check}{{12}{22}{功能测试文件及主程序响应}{table.12}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}验证与测试结果的差异及局限}{22}{subsection.8.3}\protected@file@percent }
+\citation{cawley}
+\@writefile{toc}{\contentsline {section}{\numberline {9}结论与后续工作}{23}{section.9}\protected@file@percent }
+\bibcite{dcase}{1}
+\bibcite{piczak}{2}
+\bibcite{cowling}{3}
+\bibcite{tz}{4}
+\bibcite{salamon}{5}
+\bibcite{cover}{6}
+\bibcite{ni}{7}
+\bibcite{harris}{8}
+\bibcite{cawley}{9}
+\bibcite{sokolova}{10}
+\gdef \@abspage@last{25}

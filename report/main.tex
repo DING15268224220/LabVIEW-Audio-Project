@@ -1,0 +1,591 @@
+% !TeX program = xelatex
+% UTF-8。将 main.tex 和 figures 目录放在一起，连续运行两次 xelatex main.tex。
+% 封面与实验版本信息。指导教师姓名直接填在下一行末尾的花括号内。
+\newcommand{\Instructor}{}
+\newcommand{\Course}{虚拟仪器与智能测量}
+\newcommand{\ReportDate}{2026年12月}
+\newcommand{\Names}{丁沈昊\quad 张梦瑶\quad 刘子为\quad 郑晨宇}
+% 数据版本：当前工程 split_manifest 对应的 536 条录音。换库后必须重做分组、
+% 寻优及测试，联动更新中英文摘要、表格、前面板截图、个案和结论。
+\newcommand{\Nclips}{536}
+\newcommand{\Ntrain}{343}
+\newcommand{\Nval}{86}
+\newcommand{\Ntest}{107}
+\newcommand{\ValAcc}{88.37\%}
+\newcommand{\TestAcc}{86.92\%}
+\newcommand{\TestF}{88.57\%}
+\documentclass[UTF8,a4paper,zihao=-4,fontset=none]{ctexart}
+\usepackage[left=26mm,right=26mm,top=23mm,bottom=23mm,footskip=12mm]{geometry}
+\usepackage{amsmath,graphicx,booktabs,array,tabularx,multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{caption}
+% 正文、题名、表格、文件名和公式中的拉丁字母共用 Times New Roman。
+% 大型运算符、根号等数学符号使用配套的数学字体。
+\usepackage{setspace}
+\usepackage{unicode-math}
+\usepackage[hidelinks,unicode]{hyperref}
+\IfFontExistsTF{Times New Roman}{\def\LatinFace{Times New Roman}}{\def\LatinFace{TeX Gyre Termes}}
+\setmainfont{\LatinFace}
+\setsansfont{\LatinFace}
+\setmonofont{\LatinFace}
+\setmathfont{TeX Gyre Termes Math}
+\setmathfont[range=up/{Latin,latin,num,Greek,greek}]{\LatinFace}
+\setmathfont[range=it/{Latin,latin,Greek,greek}->up]{\LatinFace\space Italic}
+\setmathfont[range=bfit/{Latin,latin}->up]{\LatinFace\space Bold Italic}
+\setmathfont[range=bfup/{Latin,latin,num}->up]{\LatinFace\space Bold}
+\IfFontExistsTF{SimSun}{\setCJKmainfont{SimSun}[BoldFont=SimHei,ItalicFont=KaiTi]
+\setCJKsansfont{SimHei}[BoldFont=SimHei]\setCJKmonofont{SimSun}}{
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolHei-Regular.otf,ItalicFont=FandolKai-Regular.otf]
+\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\setCJKmonofont{FandolSong-Regular.otf}}
+\providecommand{\heiti}{\CJKfamily{\CJKsfdefault}}
+\hypersetup{pdftitle={基于 LabVIEW 的智能声音分析与识别系统},pdfauthor={丁沈昊，张梦瑶，刘子为，郑晨宇}}
+\graphicspath{{figures/}}
+% 全文按各字号单倍基线的 1.25 倍排版。12 bp 正文的实际行距为 18 bp。
+\setstretch{1.25}
+\pagestyle{plain}
+\raggedbottom
+\setlength{\parindent}{2em}
+\setlength{\parskip}{2bp}
+\setlength{\emergencystretch}{1.2em}
+\ctexset{section={format=\raggedright\heiti\bfseries\fontsize{14bp}{16.8bp}\selectfont,beforeskip=12bp,afterskip=7bp},
+subsection={format=\raggedright\heiti\bfseries\fontsize{12bp}{14.4bp}\selectfont,beforeskip=9bp,afterskip=5bp}}
+\DeclareCaptionFont{zhcaption}{\fontsize{10.5bp}{12.6bp}\selectfont}
+\captionsetup{hypcap=false,font=zhcaption,labelfont=normalfont,labelsep=quad,skip=4bp}
+\newcommand{\bodyfont}{\fontsize{12bp}{14.4bp}\selectfont}
+\newcommand{\code}[1]{{\rmfamily\upshape\detokenize{#1}}}
+\newcommand{\bicap}[3]{\captionof{figure}{#2}\label{fig:#1}\par
+{\centering\fontsize{10bp}{12bp}\selectfont\itshape Fig. \thefigure\quad #3\par}}
+\newcommand{\shot}[4][1]{\par\addvspace{7bp}\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=#1\linewidth]{#2.png}\bicap{#2}{#3}{#4}\end{minipage}\par\addvspace{7bp}}
+% 表题与表体成组；段落列在整行内垂直居中，短列同时水平居中。
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}m{#1}}
+\newcommand{\tabhead}[3]{\par\addvspace{9bp}\noindent\begin{minipage}{\linewidth}\centering
+\captionsetup{position=top,skip=0pt}\captionof{table}{#2}\label{tab:#1}\par\vspace{2.6bp}
+{\centering\fontsize{10bp}{12bp}\selectfont\itshape Table \thetable\quad #3\par}\vspace{6bp}
+\setstretch{1.25}\fontsize{11bp}{13.2bp}\selectfont\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{5pt}\setlength{\aboverulesep}{3bp}\setlength{\belowrulesep}{3bp}}
+\newcommand{\tabend}{\end{minipage}\par\addvspace{9bp}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\,#1}}
+\begin{document}
+\begin{titlepage}
+\setstretch{1.25}
+\centering
+\vspace*{12mm}
+\includegraphics[width=46mm]{seal-000.png}\par
+\vspace{5mm}
+{\fontsize{22bp}{26bp}\selectfont 宁波大学\par}
+\vspace{6mm}
+{\heiti\fontsize{26bp}{30bp}\selectfont 课程设计报告\par}
+\vspace{8mm}
+{\fontsize{14bp}{16.8bp}\selectfont\renewcommand{\arraystretch}{1.39}
+\begin{tabular}{|>{\centering\arraybackslash\heiti}m{34mm}|>{\centering\arraybackslash}m{95mm}|}
+\hline
+课程名称 & \Course\\\hline
+设计题目 & 智能声音分析与识别系统\\\hline
+姓\quad 名 & 丁沈昊（组长）\\\hline
+学\quad 号 & 246002705\\\hline
+\multirow{3}{*}{组\quad 员} & 张梦瑶\qquad 246001229\\\cline{2-2}
+ & 刘子为\qquad 246001223\\\cline{2-2}
+ & 郑晨宇\qquad 246002118\\\hline
+学\quad 院 & 人工智能学院\\\hline
+系 & 计算机系\\\hline
+专\quad 业 & 计算机科学与技术\\\hline
+指导教师 & \Instructor\\\hline
+\end{tabular}\par}
+\vspace{7mm}
+{\fontsize{14bp}{16.8bp}\selectfont\ReportDate\par}
+\end{titlepage}
+\pagenumbering{arabic}
+\bodyfont
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+% 题名、作者和单位分别排版，避免字号随上一行继承。
+{\centering
+{\heiti\bfseries\fontsize{18bp}{22bp}\selectfont 基于 LabVIEW 的智能声音分析与识别系统\par}
+\vspace{8bp}
+{\fontsize{12bp}{14.4bp}\selectfont\Names\par}
+\vspace{3bp}
+{\fontsize{10.5bp}{12.6bp}\selectfont 宁波大学人工智能学院，浙江 宁波\par}
+}
+\vspace{14bp}
+\noindent\textbf{摘\quad 要}\quad
+针对短时冲击声之间的混淆问题，本文在 LabVIEW 平台上设计了一套面向人声、鼓掌、敲击和音乐的离线声音分析与识别系统。系统以 25\,ms 为帧长、12.5\,ms 为帧移，提取均方根值、过零率、峰峰值、谱质心、谱带宽和谱滚降频率，用各项特征的帧间均值与标准差描述整段录音。扩充后的数据集包含 \Nclips{} 条去重录音。结合文件标识和波形重叠情况分组后，训练、验证和测试样本分别为 \Ntrain{}、\Nval{} 和 \Ntest{} 条。在两种距离和 343 个邻居数的组合中，曼哈顿距离与 $K=3$ 取得最高验证准确率 \ValAcc{}。固定该配置，测试集判对 93 条、错分 10 条、未确定 4 条，准确率为 \TestAcc{}，宏平均 F1 为 \TestF{}。鼓掌样本全部检出，但敲击和音乐均有片段被判为鼓掌，鼓掌精确率为 77.78\%。
+
+\medskip
+\noindent\textbf{关键词}\quad 虚拟仪器；声音分类；短时频谱；$K$ 近邻；分组划分
+
+\vspace{15bp}
+{\centering
+{\bfseries\fontsize{15bp}{17bp}\selectfont A LabVIEW System for Audio Analysis and\\Four-Class Sound Recognition\par}
+\vspace{6bp}
+{\fontsize{11bp}{13.2bp}\selectfont DING Shenhao,\quad ZHANG Mengyao,\quad LIU Ziwei,\quad ZHENG Chenyu\par}
+\vspace{2bp}
+{\fontsize{10.5bp}{12.6bp}\selectfont School of Artificial Intelligence, Ningbo University, Ningbo, China\par}
+}
+\vspace{12bp}
+{\fontsize{11.5bp}{13.8bp}\selectfont
+\noindent\textbf{Abstract}\quad
+We developed a LabVIEW instrument for offline classification of speech, applause, knocking and music. It measures root mean square amplitude, zero-crossing rate, peak-to-peak amplitude, spectral centroid, bandwidth and roll-off in 25\,ms frames with a 12.5\,ms hop. Each recording is represented by the mean and standard deviation of these six measures. After deduplication, we grouped \Nclips{} recordings using file identifiers and waveform overlap. The training, validation and test sets contained \Ntrain, \Nval{} and \Ntest{} clips, respectively. Among 686 configurations, three nearest neighbors with Manhattan distance achieved the highest validation accuracy (\ValAcc). On the test set, 93 clips were classified correctly, 10 were misclassified and 4 remained undecided. Counting undecided cases in the denominator yielded an accuracy of \TestAcc{} and a macro F1 of \TestF. The classifier detected all applause clips, but false positives from knocking and music reduced applause precision to 77.78\%.\par
+\medskip
+\noindent\textbf{Keywords}\quad virtual instruments, audio classification, short-time spectra, KNN, grouped sampling\par}
+
+\newpage
+\section{引言}
+\subsection{研究背景与意义}
+在整理课堂、会议或演出录音时，常常需要从大量片段中找出发言、掌声或音乐。例如，整理一场报告会的录音时，掌声可以作为定位发言结束位置的线索。如果把开场音乐中的鼓点也标成掌声，这些标记就会把检索者引向错误的时间位置。因而，评价这类工具既要统计找回了多少段掌声，也要考察被标为掌声的片段中有多少值得保留。
+
+声音分类的困难在于，发声机制和波形形态之间并没有简单的一一对应关系。拍手、敲击桌面和敲鼓都可能在很短的时间内产生幅值较大的脉冲。即使发声动作相同，录音增益和声源距离的改变也会影响采样幅度。只设一个峰值门限，难以稳定地区分这几类声音。若在相同的时间尺度上同时考察幅度起伏与频率分布，就能进一步比较不同录音在何种测量量上接近、又在哪些量上分离。
+
+从虚拟仪器的角度看，分类结论还需要能够回到具体的测量过程。以谱质心为例，采样率决定了频率轴的刻度，加窗和幅度标定影响各频点的权重，跨帧统计又决定了哪些变化会保留在最终特征中。将这些中间结果与判别结果放在同一套仪器中，有助于区分输入异常、测量偏差和分类错误。
+
+\subsection{相关研究与方法选择}
+环境声音分析可按标注的时间粒度区分任务。DCASE 的真实环境声音事件检测任务要求在多声源录音中标明事件的类别及其起止时间，允许不同事件重叠\cite{dcase}。Piczak 构建的 ESC 数据集则为短片段分类提供了比较基础\cite{piczak}。本项目中的标注以文件为单位，实验据此将一段录音视为一个样本，研究其中的主要声音类别。
+
+在特征表示方面，Cowling 和 Sitte 比较了多种信号表示与分类方法对环境声音识别效果的影响\cite{cowling}。Tzanetakis 和 Cook 在音乐流派分类中考察了谱质心、谱滚降和过零率等短时描述量及其随时间的变化\cite{tz}。这些量可以直接从时域波形或频谱复算，适合用来检查前面板显示与分类器输入是否一致。
+
+Salamon 和 Bello 研究了卷积神经网络与数据增强在环境声音分类中的应用\cite{salamon}。本研究可用的原始声源有限，且需要回查每次分类所依据的训练录音，因此采用显式声学特征和 $K$ 近邻方法\cite{cover}。这样可以把“判为鼓掌”追溯到一组具体的录音，并逐项比较它们与待测声音的差异。
+
+对于近邻分类，样本划分方式也会影响结果的解释。同一段音乐切出的五个片段可能共享配器、节奏和录音条件。如果其中四段进入训练集，另一段留作测试，系统有可能靠熟悉的音色识别出这首曲子。本文把同一来源的片段分在同一集合，考察训练库中没有这首曲子时，系统能否仍将它归为音乐。
+
+\newpage
+\subsection{研究目标与实验设计}
+本研究以本地 WAV 文件为输入，每条录音对应人声、鼓掌、敲击或音乐中的一个参考类别。人声类仅标明录音中主要是人声，不涉及语音转写和说话人身份识别。投票未达到门槛时，程序允许输出“未确定”，评测时仍把该录音计入样本总数。
+
+为检验信号处理过程，先以已知频率的正弦信号核对频率轴和幅度，再选取一条鼓掌录音，依次复核文件读取、声道转换、分帧、频谱计算和特征汇总。将同一条录音在首页得到的预测结果与批量程序的输出对照，可以检查从原始文件到模型输入的两条处理路径是否一致。
+
+为检验分类器对其他声源的适用性，实验先按来源标识和波形重叠情况分组，再划分训练集、验证集和测试集。训练集用于确定标准化参数并提供邻居，验证集用于比较距离度量和邻居数，测试集用于统计固定配置下的分类结果。对误判较集中的类别，进一步将总距离分解到各组特征，检查哪些测量量改变了邻居排序。
+
+\subsection{系统模块与成员分工}
+系统由主程序、音频读取与预处理、信号分析与特征提取、分类与评价四部分组成。表~\ref{tab:team} 列出各模块的负责人和联调内容。跨模块传递的数据以采样点、帧和录音为单位，三者在程序中的计数含义各不相同。
+
+\tabhead{team}{项目成员分工及联调内容}{Team responsibilities and integration checks}
+\begin{tabularx}{\linewidth}{@{}C{14mm}C{23mm}C{32mm}Y@{}}\toprule
+姓名 & 学号 & 负责模块 & \multicolumn{1}{c@{}}{主要工作与联调内容}\\\midrule
+丁沈昊 & 246002705 & 主程序与集成 & 统筹项目，设计前面板和状态机，核对图表读数、错误提示及保存结果。\\\addlinespace[5bp]
+张梦瑶 & 246001229 & 读取与预处理 & 读取 WAV 文件并合并声道，去除直流分量，检查分帧位置及窗系数。\\\addlinespace[5bp]
+刘子为 & 246001223 & 信号分析与特征 & 计算单边频谱和时频特征，核对频率轴及十二维特征向量的排列顺序。\\\addlinespace[5bp]
+郑晨宇 & 246002118 & 分类与评价 & 整理样本及标签，训练近邻模型，比较参数组合并复核混淆矩阵。\\\bottomrule
+\end{tabularx}\tabend
+
+例如，对一条采样率为 16\,kHz、时长为 2\,s 的单声道录音，读取模块应取得 32\,000 个采样点，信号分析模块按当前窗长和帧移得到 159 帧，分类模块最终只接收一个十二维向量。这组对应关系贯穿下文的单条识别与批量评测。
+
+\newpage
+\section{系统总体设计与前面板操作}
+\subsection{载入文件与核对读数}
+在 LabVIEW 2025 中打开 \code{LabVIEW_Audio_Project.lvproj}，从工程的 Main 目录运行 \code{Main.vi}。图~\ref{fig:home} 记录了通过“浏览”选择测试文件 \code{applause_f3_s138114_p01.wav}，再按下“加载音频”后的状态。路径框只反映当前文件选择，读入成功还要看底部的运行状态。
+\shot{home}{鼓掌录音载入后的首页}{Home panel after loading the applause recording}
+首页依次给出采样率 $f_s=16\,000$\,Hz、采样点数 $N=32\,000$ 和时长 $T=2.00$\,s。利用 $T=N/f_s$ 可复核三个读数是否一致。这里的 $N$ 按单声道时间序列计数，读入双声道文件时，左右两个通道同一时刻的采样只对应一个时间位置。
+
+\subsection{单条识别与批量评测的操作流程}
+在首页选好录音后，按“一键识别”即可查看类别、票数和最近邻距离。若需检查判决依据，可先按“查看分析”，比较处理前后的波形，再到“特征提取”页核对各项统计量。单条识别显示的票比，是支持该类别的近邻数占全部 $K$ 个近邻的比例。
+
+“优化评测”页用两组带标签的录音分别完成选参与测试。程序启动后自动比较两种距离下的验证准确率。修改距离或邻居数时，右上方随即显示当前参数在 86 条验证录音上的表现。首页所选文件不参与这一计算。
+
+默认配置为曼哈顿距离、$K=3$。确定参数后，按“运行测试集评测”处理 107 条测试录音。下方的“当前验证”和“上次测试”可切换矩阵。再调节 $K$ 时，上次测试仍保留当时的参数与成绩，直到下一次测试或本次运行结束。
+
+\newpage
+\subsection{主程序状态机与模块间数据传递}
+主程序使用 While 循环保存运行上下文，以 Case 结构执行不同状态下的处理。空闲时等待事件，收到操作请求后转入相应分支。这种组织方式与 NI 的状态机设计思路一致\cite{ni}。图~\ref{fig:route} 按数据来源整理了各条路径，省略了界面属性写入与返回空闲状态的连线。
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\begin{tikzpicture}[x=1cm,y=1cm,>=Stealth,
+box/.style={draw=black!65,rounded corners=1.5pt,fill=black!3,align=center,font=\small,inner sep=3pt,minimum height=10mm,text width=33mm},
+io/.style={box,draw=teal!75!black,fill=teal!6},
+flow/.style={->,semithick,black!72}]
+\node[io] (wav) at (0,0) {选定 WAV 文件};
+\node[box] (load) at (0,-1.55) {读取、合并声道\\检查采样与幅度};
+\node[box] (feat) at (0,-3.35) {预处理与分帧\\提取十二维特征};
+\node[io] (graph) at (0,-5.15) {波形、频谱与特征};
+\node[io] (tr) at (5,0) {训练特征与标签};
+\node[box] (fit) at (5,-1.55) {计算标准化参数\\保存训练向量};
+\node[box] (knn) at (5,-3.35) {按当前距离和 $K$\\计算近邻并投票};
+\node[io] (out) at (5,-5.15) {识别结果与 CSV};
+\node[io] (data) at (10,0) {验证表或测试表};
+\node[box] (row) at (10,-1.55) {逐行读取特征\\保留真实标签};
+\node[box] (eval) at (10,-3.35) {比较预测与真值\\累计混淆矩阵};
+\node[io] (score) at (10,-5.15) {准确率与召回率};
+\foreach \s/\t in {wav/load,load/feat,feat/graph,tr/fit,fit/knn,knn/out,data/row,feat/knn,knn/eval,eval/score}
+\draw[flow] (\s)--(\t);
+\draw[flow] (row.west)--++(-.65,0) |- ([yshift=3mm]knn.east);
+\draw[flow] (row.south)--(eval.north);
+\end{tikzpicture}
+\bicap{route}{单条分析、训练与批量评测的数据流}{Data flow for signal analysis, training and batch evaluation}
+\end{minipage}\par\medskip
+
+以“一键识别”为例，主程序收到请求后，按照当前路径读入文件，分析波形，准备训练数据，再执行分类。每一步通过移位寄存器把结果交给下一次循环。记录任务类型的变量保留了这次操作的目的，因此分析完成后，程序能判断应当停在波形页，还是继续执行分类和保存。
+
+\tabhead{state}{主程序中跨步骤传递的类型定义}{Type definitions shared across processing steps}
+\begin{tabularx}{\linewidth}{@{}C{46mm}Y@{}}\toprule
+类型定义 & \multicolumn{1}{c@{}}{在程序中的用途}\\\midrule
+\code{AppState.ctl} & 标识空闲、加载、分析、分类、评测和退出等执行状态。\\
+\code{AudioData.ctl} & 将采样信息和声音数据一起传递，保留时间轴依据。\\
+\code{SystemSettings.ctl} & 集中保存分析参数，供各处理步骤使用。\\
+\code{FeatureVector.ctl} & 传递一条完整录音的特征，统一各维排列顺序。\\
+\code{KNNModel.ctl} & 传递训练均值、尺度、标准化样本、标签及邻居数。\\
+\code{AnalysisResult.ctl} & 组织分析输出，供后续显示和判读。\\\bottomrule
+\end{tabularx}\tabend
+错误信息沿处理路径向后传递。例如读入失败时，继续显示上一条录音的类别会造成误解。为此，需要同时检查错误提示和识别输出是否更新，不能仅以按钮能够响应作为验收依据。
+
+\newpage
+\subsection{主 VI 与各子 VI 的用途}
+工程包含 1 个主 VI 和 18 个子 VI。表~\ref{tab:audioVI} 从文件读取追踪到特征生成，表~\ref{tab:modelVI} 说明训练、分类和评测所用的程序。表中按功能分组，实际调用取决于当前任务。
+
+\tabhead{audioVI}{主程序、音频处理与特征提取}{Main program, signal processing and feature extraction}
+\renewcommand{\arraystretch}{1.17}\begin{tabularx}{\linewidth}{@{}C{46mm}Y@{}}\toprule
+VI 文件 & \multicolumn{1}{c@{}}{在程序中的用途}\\\midrule
+\code{Main.vi} & 管理当前距离和 $K$，调度分析、识别与评测。\\
+\code{WAV_Load.vi} & 读取 WAV 文件中的样本和采样率，取得录音时长。\\
+\code{To_Mono.vi} & 保留单声道序列，双声道按左右通道逐点求平均。\\
+\code{Preprocess.vi} & 计算整段录音的均值，逐点减去该值以去除直流分量。\\
+\code{Frame_Window.vi} & 按帧长和帧移截取完整帧，生成汉明窗和加窗数据。\\
+\code{Audio_Analyze.vi} & 组织逐帧分析，汇集波形、频谱及整段录音的特征。\\
+\code{FFT_Spectrum.vi} & 对加窗帧补零并变换，输出频率坐标和单边幅度谱。\\
+\code{Time_Features.vi} & 从未加窗的帧计算均方根值、过零率和峰峰值。\\
+\code{Spectral_Features.vi} & 从单边谱计算谱质心、谱带宽和 85\% 谱滚降频率。\\
+\code{Feature_Aggregate.vi} & 逐列计算帧间均值与标准差，交错写入十二维向量。\\\bottomrule
+\end{tabularx}\tabend
+\addvspace{16bp}
+\tabhead{modelVI}{数据准备、近邻分类、评测与辅助程序}{Data preparation, classification, evaluation and utilities}
+\renewcommand{\arraystretch}{1.17}\begin{tabularx}{\linewidth}{@{}C{46mm}Y@{}}\toprule
+VI 文件 & \multicolumn{1}{c@{}}{在程序中的用途}\\\midrule
+\code{Dataset_Build.vi} & 按清单批量提取特征，分别写入特征表和标签表。\\
+\code{Load_Numeric_Dataset.vi} & 从特征表和标签表读入数值矩阵及类别编号。\\
+\code{KNN_Train.vi} & 估计各列均值和标准差，组织标准化样本及标签。\\
+\code{KNN_Predict.vi} & 将待测向量标准化，按距离选邻居，统计票比并判类。\\
+\code{KNN_Search.vi} & 在指定距离下遍历 $K$，输出验证曲线和推荐的邻居数。\\
+\code{Evaluate_Dataset.vi} & 逐行预测验证集或测试集，汇总预测编号并送交评价。\\
+\code{Evaluate.vi} & 对照真实和预测编号，计算准确率、混淆矩阵及召回率。\\
+\code{Save_Result.vi} & 将特征、预测编号、票比、距离和状态写入 CSV 文件。\\
+\code{B_Module_Test.vi} & 单独运行读取、预处理和分帧流程，检查波形及帧数据。\\\bottomrule
+\end{tabularx}\tabend
+建库程序用于提前准备样本，模块测试程序可以独立运行。日常识别一条录音时，主程序读取已有训练表，无需重新遍历整个声音库。
+
+\newpage
+\section{声音分析与测量校核}
+\subsection{单声道转换与直流分量去除}
+\code{WAV_Load.vi} 读取文件数据及采样信息，\code{To_Mono.vi} 将双声道信号按 $x[n]=(x_L[n]+x_R[n])/2$ 合并。这样可以保持同相、等幅信号的幅度。若左右两路正好反相，均值则接近零。因此检查有效幅度应放在声道合并之后。
+
+\code{Preprocess.vi} 对整段序列求均值，再从每个采样点减去这一常数。记原始单声道信号为 $x[n]$，预处理结果为 $y[n]$，则
+\begin{equation}
+\bar{x}=\frac{1}{N}\sum_{n=0}^{N-1}x[n],\qquad
+y[n]=x[n]-\bar{x}.
+\label{eq:dc}
+\end{equation}
+\shot[.68]{Preprocess}{预处理子程序中的求和、计数与逐点相减}{Summation, sample counting and mean subtraction in the preprocessing VI}
+图~\ref{fig:Preprocess} 左侧的数组分成两路。一路累加样本值，另一路取得数组长度，二者相除得到均值。上方的减法节点接收原数组与标量，输出长度保持不变。下方连线和选择节点承担异常处理，避免在输入为空时直接除以零。
+
+\subsection{直流偏置校正效果分析}
+示例录音处理前的均值为 $-3.8884\times10^{-5}$，处理后约为 $-2.51\times10^{-18}$。这意味着每个采样点只上移了约 $0.000039$。即使把纵轴 $[-1,1]$ 画在一块高达 1000 像素的屏幕上，两条曲线的高度差也只有约 $0.019$ 像素。在图~\ref{fig:analysis} 的显示比例下，肉眼几乎无法察觉这一变化。
+
+去均值不会改变两个采样点之间的幅值差，因此峰峰值应当保持不变。它会改变信号相对于零线的位置，过零率则可能随之变化。这个区别提供了两项可以直接复查的量，一项是处理后均值是否趋近于零，另一项是峰峰值是否保持不变。仅凭波形外观，无法判断预处理是否执行，也无法据此声称环境噪声已被消除。
+
+\newpage
+\subsection{帧长、帧移与频谱显示范围}
+\shot{analysis}{示例录音的整段波形与末帧单边幅度谱}{Full-length waveforms and the single-sided spectrum of the last frame}
+图~\ref{fig:analysis} 上方两幅图的横轴为采样点，下图的横轴为频率。若想知道某个峰出现的时刻，应先将采样点序号除以 $f_s$。例如第 16\,000 号采样点对应 1.00\,s。下方频谱有自己的时间范围，不能直接用它解释上图每次拍手的频率成分。
+
+设帧长为 $L=400$，帧移为 $H=200$。以零为起点，第 $m$ 帧是 $u_m[n]=y[mH+n]$，其中 $0\le n<L$。按当前采样率，一帧占 25\,ms，每隔 12.5\,ms 取一帧，相邻帧有一半样本重合。只保留完整帧，帧数为
+\begin{equation}
+M=1+\left\lfloor\frac{N-L}{H}\right\rfloor
+=1+\left\lfloor\frac{32\,000-400}{200}\right\rfloor=159 .
+\end{equation}
+\shot[.91]{Frame_Window}{分帧与窗函数生成的程序框图}{Frame indexing and window generation}
+图~\ref{fig:Frame_Window} 中右侧循环利用帧序号和帧移确定截取位置。第 158 帧从第 31\,600 点开始，止于第 31\,999 点，对应 $[1.975,2.000)$\,s。当前频谱图显示的正是这 25\,ms。若换用长度不能整除帧移的录音，最后不足一帧的余量将被舍弃。
+
+\newpage
+\subsection{加窗、补零与幅度标定}
+直接截取一帧信号，帧两端一般不能平滑衔接。有限时间窗会改变频谱中主瓣与旁瓣的分布\cite{harris}。本系统用对称汉明窗减弱端点突变的影响，再由 \code{FFT_Spectrum.vi} 进行 512 点快速傅里叶变换。每帧的 400 个有效采样后补 112 个零，其变换可写为
+\begin{equation}
+w[n]=0.54-0.46\cos\frac{2\pi n}{L-1},\qquad
+X_m[k]=\sum_{n=0}^{L-1}u_m[n]w[n]\,e^{-\mathrm{i}2\pi kn/512}.
+\end{equation}
+实信号频谱具有共轭对称性，取 $k=0,\ldots,256$。频率为 $f_k=kf_s/512$，单边幅度 $A_m[k]=c_k|X_m[k]|/\sum_n w[n]$。其中直流与奈奎斯特频点取 $c_k=1$，其余取 2。窗系数和为 215.54。频率网格间隔为 31.25\,Hz，补零使网格变密，原有 25\,ms 的观测时间并没有延长。
+
+\shot[.96]{tone}{用 1\,kHz 正弦信号核对频率轴与幅度}{Frequency and amplitude check with a 1\,kHz sinusoid}
+工程自带的 \code{tone_1000_16k_2s.wav} 应当在第 $1000/31.25=32$ 号谱线上出现峰值。图~\ref{fig:tone} 的实测峰频为 1000\,Hz，峰值幅度为 0.48828。正弦信号的有效值应约为 $0.48828/\sqrt{2}=0.34526$，与特征计算得到的 0.34527 相符。上方波形在整个时间尺度上近似色块，是因为两秒内包含约两千个周期，横向显示像素不足以逐个分辨。
+
+\newpage
+\section{时频特征提取与跨帧统计}\label{sec:feature}
+\subsection{时域量的计算}
+\code{Audio_Analyze.vi} 将同一帧分别送往时域和频域处理。时域支路使用去均值后、尚未加窗的 $u_m[n]$，以免窗函数的两端衰减改变样本幅度。令 $b[n]=\mathbf{1}\{u_m[n]\geq0\}$，\code{Time_Features.vi} 对每帧计算
+\begin{align}
+R_m &= \sqrt{\frac{1}{L}\sum_{n=0}^{L-1}u_m[n]^2}, &
+Z_m &= \frac{1}{L-1}\sum_{n=1}^{L-1}|b[n]-b[n-1]|,\\
+D_m &= \max_n u_m[n]-\min_n u_m[n]. &&
+\end{align}
+均方根值 $R_m$ 表示这一帧的有效幅度，峰峰值 $D_m$ 更容易受个别瞬时尖峰影响。过零率 $Z_m$ 记录相邻采样点处于零线两侧的比例。一帧有 400 个点，却只有 399 对相邻点，分母也应相应取 399。这里的幅度来自数字音频采样，未经传声器灵敏度标定，不能直接换算为声压级。
+
+\subsection{频谱的分布与边界}
+对一帧的 257 个谱点，\code{Spectral_Features.vi} 用幅度加权求谱质心 $C_m$ 和谱带宽 $B_m$。以下求和范围均为 $0$ 至 $256$，$\varepsilon=10^{-12}$ 用于保护分母。
+\begin{equation}
+C_m=\frac{\sum_k f_k A_m[k]}{\sum_k A_m[k]+\varepsilon},\qquad
+B_m=\sqrt{\frac{\sum_k(f_k-C_m)^2 A_m[k]}{\sum_k A_m[k]+\varepsilon}} .
+\end{equation}
+质心反映谱幅度集中位置，带宽反映各频点相对质心的离散程度。第三项为 85\% 谱滚降频率，沿低频向高频累加幅度平方，取首次达到总量 85\% 的频点。
+\begin{equation}
+Q_m=f_{r_m},\qquad r_m=\min\left\{r:\sum_{k=0}^{r}A_m[k]^2
+\geq 0.85\sum_{k=0}^{256}A_m[k]^2\right\}.
+\end{equation}
+
+\subsection{主峰、质心和滚降频率的区别}
+用单频信号观察这三个量最直观。图~\ref{fig:tone} 的主峰位于 1000\,Hz，帧均谱质心约为 1037.39\,Hz，平均滚降频率为 1031.25\,Hz。主峰只取最大值所在的位置，谱质心要计入主峰之外的幅度，滚降频率又取决于累加过程。有限窗下，一个正弦分量的幅度也会分布在相邻谱点。三项读数接近却不完全相同，与各自的定义相符。
+
+\newpage
+\subsection{跨帧汇总与特征排列}
+设第 $m$ 帧六项特征依次为 $\symbfit{a}_m=(R_m,Z_m,D_m,C_m,B_m,Q_m)$。将各帧按行排列，示例得到 $159\times6$ 矩阵。图~\ref{fig:Feature_Aggregate} 的第一个循环按列计算均值和总体标准差，第二个循环把每一对统计量依次写入一维数组。
+\begin{equation}
+\bar a_j=\frac1M\sum_{m=0}^{M-1}a_{mj},\qquad
+s_j=\sqrt{\frac1M\sum_{m=0}^{M-1}(a_{mj}-\bar a_j)^2},\qquad
+\symbfit{x}=(\bar a_1,s_1,\ldots,\bar a_6,s_6).
+\end{equation}
+\shot{Feature_Aggregate}{逐列汇总与均值、标准差交错写入}{Column statistics and interleaving of means and standard deviations}
+\tabhead{feat}{鼓掌样本的十二维特征及其保存顺序}{Feature values and column order for the applause recording}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clrrc@{}}\toprule
+列号 & 测量量 & 帧间均值 & 帧间标准差 & 单位\\\midrule
+1，2 & 均方根值 & 0.138928 & 0.045984 & 相对幅度\\
+3，4 & 过零率 & 0.229189 & 0.047044 & 无量纲\\
+5，6 & 峰峰值 & 0.949998 & 0.426111 & 相对幅度\\
+7，8 & 谱质心 & 2574.941921 & 251.776738 & Hz\\
+9，10 & 谱带宽 & 1879.076363 & 161.764011 & Hz\\
+11，12 & 谱滚降频率 & 2576.454403 & 618.039542 & Hz\\\bottomrule
+\end{tabular*}\tabend
+
+表~\ref{tab:feat} 按导出文件的精度列出结果。导出文件第 2 列的 0.045984 描述同一段录音的帧间起伏，后续训练中的标准差则描述多条录音在同一维上的差异。两处都出现“标准差”，计算对象不同。若误把全部均值写在前六列、全部标准差写在后六列，向量仍有十二维，分类器却会在错位的量之间计算距离。联调时需要逐列核对名称和数值。
+
+\newpage
+\subsection{前面板读数与逐项复算}
+\shot{features}{鼓掌录音的六组特征统计量}{Six pairs of feature statistics for the applause clip}
+把图~\ref{fig:features} 与表~\ref{tab:feat} 对照，能沿着一张卡片追到模型输入的两个相邻位置。例如，谱滚降频率的均值约为 2576.45\,Hz，标准差约为 618.04\,Hz。单帧的滚降频率只能落在 31.25\,Hz 的网格上，159 帧求平均后就没有这个限制。均值出现小数并不表示频谱分辨能力提高了。
+
+回到图~\ref{fig:analysis}，鼓掌录音末帧的最大谱线位于索引 28 对应的谱线，即 875\,Hz，幅度约为 0.02449。与图~\ref{fig:features} 的 2574.94\,Hz 相比，二者相差超过 1.6\,kHz。前者回答最后 25\,ms 内哪个频点最高，后者回答全段各帧谱质心平均落在哪里。两项计算的时间范围和权重均不同。
+
+为检查实现，将该录音在前面板读出的原始数组交给独立的数值程序，按式~\eqref{eq:dc} 去均值后，逐帧重算六项特征。使用未舍入的双精度值比较，十二项汇总读数的最大绝对差小于 $10^{-12}$。这个检查能发现窗函数分母、谱端点倍乘和统计顺序方面的偏差。它只检验这一条录音的数值一致性，不能代替对其他录音类别的判断。
+
+\newpage
+\section{单条录音的智能识别}
+\subsection{训练表与特征标准化}
+表~\ref{tab:feat} 中，过零率在 0 至 1 之间，谱质心以千赫兹量级的数值进入数组。如果直接对原始数值求距离，仅仅把频率单位从 Hz 改为 kHz，就可能改变邻居顺序。为消除量纲对距离的直接影响，程序先在训练集上逐列估计位置和尺度。
+
+\code{Load_Numeric_Dataset.vi} 将训练特征和类别编号分别读入矩阵与一维数组，二者的第 $i$ 行指向同一条录音。设训练矩阵 $X$ 有 $n$ 行、12 列，\code{KNN_Train.vi} 计算
+\begin{equation}
+\mu_j=\frac{1}{n}\sum_{i=1}^{n}X_{ij},\qquad
+\sigma_j=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(X_{ij}-\mu_j)^2},\qquad
+z_{ij}=\frac{X_{ij}-\mu_j}{\tilde{\sigma}_j}.
+\end{equation}
+若 $\sigma_j=0$，取 $\tilde{\sigma}_j=1$ 以避免零除，否则 $\tilde{\sigma}_j=\sigma_j$。本次 $n=\Ntrain$。相同的 $\mu_j$ 与 $\tilde{\sigma}_j$ 也用于变换待测向量，得到 $\symbfit q$。验证和测试样本均不参与这两组统计量的估计。
+
+\subsection{邻居排序、投票与未确定状态}
+近邻分类利用训练样本在特征空间中的相对位置作出判决\cite{cover}。\code{KNN_Predict.vi} 将 $\symbfit q$ 与每个训练向量 $\symbfit z_i$ 比较。两种可选距离为
+\begin{equation}
+d_1(\symbfit q,\symbfit z_i)=\sum_{j=1}^{12}|q_j-z_{ij}|,\qquad
+d_2(\symbfit q,\symbfit z_i)=\sqrt{\sum_{j=1}^{12}(q_j-z_{ij})^2}.
+\end{equation}
+前者是曼哈顿距离，后者是欧氏距离。欧氏距离先对差值平方，某一维偏差较大时，它在平方和中的贡献会增加。比较两种距离时，应考察邻居排序的变化。
+
+记最近的 $K$ 个邻居的索引集合为 $I_K$，类别 $c$ 得到的票数为 $v_c=\sum_{i\in I_K}\mathbf{1}\{y_i=c\}$。每个邻居权重相同，最高票比为 $\rho=\max_c v_c/K$。当 $\rho\geq 0.60$ 时输出得票最多的类别，否则输出 $-1$，界面显示“未确定”。例如 $K=3$ 时，两票即可通过，三票分属三类则暂不判定。相同票数的并列第一也无法超过一半，自然落入未确定状态。
+
+从参数设置看，$K$ 决定有多少条训练录音参与投票，距离定义决定哪些录音进入这组邻居，票比门槛则决定是否接受投票结果。三者影响的是不同步骤。本轮实验固定等权投票与门槛，比较前两项对分类结果的影响。
+
+\newpage
+\subsection{鼓掌样本的近邻排序与判决复核}
+选取首页加载的鼓掌录音，固定曼哈顿距离，分别取 $K=3$ 和 $K=5$ 执行“一键识别”。图~\ref{fig:class} 给出第一次识别结果。按训练表的行号查找对应文件，再依距离升序排列，得到表~\ref{tab:nn}。
+\shot{class}{$K=3$ 时鼓掌录音的识别结果}{Classification of the applause clip with $K=3$}
+\tabhead{nn}{改变邻居数前后参与投票的训练录音}{Training clips included in the vote for $K=3$ and $K=5$}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clcrcc@{}}\toprule
+次序 & 训练文件 & 标签 & 曼哈顿距离 & $K=3$ & $K=5$\\\midrule
+1 & \code{applause_s23_p02.wav} & 鼓掌 & 2.713423 & 是 & 是\\
+2 & \code{applause_s23_p01.wav} & 鼓掌 & 3.109303 & 是 & 是\\
+3 & \code{applause_f5_s249937_p01.wav} & 鼓掌 & 3.148835 & 是 & 是\\
+4 & \code{applause_s21_p01.wav} & 鼓掌 & 3.792804 & 否 & 是\\
+5 & \code{applause_s37_p01.wav} & 鼓掌 & 3.888666 & 否 & 是\\\bottomrule
+\end{tabular*}\tabend
+将 $K$ 从 3 调至 5 后，鼓掌的得票由 3 票增至 5 票，票比仍为 100\%，最近邻距离也保持在 2.7134。前 3 个片段均来自 \code{ap_s249937}，第 4 和第 5 个片段分别来自另外两个音源组。两次判决虽然一致，参与投票的音源组数却从 1 组增至 3 组。
+
+\newpage
+\subsection{识别结果的存储与复核}
+“识别并保存”按当前文件、距离和 $K$ 重新分类。若识别后调过参数，保存前需核对当前设置。图~\ref{fig:Save_Result} 中，\code{Save_Result.vi} 接收特征向量、预测编号、最高票比、最小距离和状态字符串，将它们按固定顺序写入 CSV。保存路径中包含原文件名与时间戳，便于区分同一录音的多次运行。
+\shot[.76]{Save_Result}{保存子程序的字段组装及写入错误处理}{Field assembly and write-error handling in the export VI}
+\par\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,trim={20bp 68bp 20bp 628bp},clip]{saved.png}
+\bicap{saved}{首页状态栏回显本次保存的文件名}{Output file name reported on the home panel}
+\end{minipage}\par\medskip
+
+\tabhead{csv}{本次导出文件中一行数据的字段约定}{Layout of one exported record}
+\begin{tabularx}{\linewidth}{@{}C{14mm}C{28mm}C{23mm}Y@{}}\toprule
+列号 & 字段 & 示例值 & \multicolumn{1}{c@{}}{读回时的含义}\\\midrule
+1--12 & 特征向量 & 见表~\ref{tab:feat} & 六对统计量，保留原始单位\\
+13 & 预测编号 & 1.000000 & 类别 1 对应鼓掌\\
+14 & 最高票比 & 1.000000 & 按比例写入，对应界面 100\%\\
+15 & 最近邻距离 & 2.713423 & 按当次距离定义计算\\
+16 & 判决状态 & \code{Known} & 达到最低票比要求\\\bottomrule
+\end{tabularx}\tabend
+
+实际导出的文件只有一行数据，没有列名。用表格软件导入时应保留第一行。末列 \code{Known} 表示系统给出了类别，即使预测错误也会出现这个字符串。当前记录没有单列保存距离类型和 $K$，仅靠这十六列无法完整重建一次手动调参后的实验。因此复核时还需保留当次配置与训练清单，后续可在导出记录中增加这两项参数及数据版本号。
+
+\newpage
+\section{数据组织与参数选择}
+\subsection{样本扩充、去重与分组}
+原库有 160 条录音，本次补充的 400 个 WAV 文件分属四类，每类 100 条。逐个解码后核对采样序列，发现 20 条人声与原库相同，另有 4 条敲击在补充包内重复。每组完全重复的采样只保留一份，净增 376 条，共得 \Nclips{} 条 16\,kHz 单声道录音，时长约为 1.91 至 2.37\,s。
+
+参考同源片段置于同一集合的做法\cite{piczak}，先按来源编号归组，再筛查不同编号之间的波形重叠。对候选录音进行时移对齐，复核重叠区间的归一化相关性。将检出的 102 对高度相关片段所涉及的组按连通关系合并，共得 265 组。仅有序号的新增音乐逐文件建组，实际曲目数仍需原始标注确认。
+
+\tabhead{split}{各集合的录音条数与分组数（括号内为组数）}{Numbers of clips and groups by class and split}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}clcccc@{}}\toprule
+编号 & 类别 & 训练集 & 验证集 & 测试集 & 合计\\\midrule
+0 & 人声 & 77（31） & 19（8） & 24（9） & 120（48）\\
+1 & 鼓掌 & 89（30） & 23（7） & 28（11） & 140（48）\\
+2 & 敲击 & 87（39） & 22（10） & 27（12） & 136（61）\\
+3 & 音乐 & 90（70） & 22（18） & 28（20） & 140（108）\\\midrule
+ & 合计 & 343（170） & 86（43） & 107（52） & 536（265）\\\bottomrule
+\end{tabular*}\tabend
+
+保留原有 32 条测试录音，两组同时涉及原训练与验证样本的片段整体归入训练集。用固定种子 20261214 打乱各类新增组，按组大小选取组合。外层约按 $4:1$ 留出 107 条测试录音，剩余 429 条中取 86 条验证，343 条训练。三组之间无重复路径、文件摘要、解码采样或分组编号。
+
+\subsection{特征表与标签表的对应}
+实际划分记录在 \code{Dataset/split_manifest.csv} 中。文件名中的旧折号只用于追溯原文件，集合归属以清单的 \code{split} 字段为准。工程的 Model 目录分别保存 train、val、test 三对特征表和标签表。三张特征表依次为 $343\times12$、$86\times12$ 和 $107\times12$，标签表按相同行序存放类别编号。声源编号和文件路径只用于分组与回查，均不传入分类器。
+
+示例录音的文件名含有 \code{f3}，清单中的所属集合为 test，真实标签为 1。模型只接收表~\ref{tab:feat} 的十二项数值，预测完成后才将输出与标签比较。
+
+\newpage
+\subsection{验证集自动寻优与手动调参}
+对每种距离，程序按 $K=1,\ldots,343$ 计算验证准确率，共比较 686 组配置。各组采用相同的特征、标准化方法、等权投票和 60\% 票比门槛。推荐参数仅由验证集确定\cite{cawley}。
+
+\shot{KNN_Search}{单种距离下遍历邻居数的程序框图}{Search over neighborhood sizes for a fixed distance metric}
+图~\ref{fig:KNN_Search} 中，每条验证录音只需按当前距离排列一次近邻。取前 $K$ 个邻居时，若真实类别的累计票数达到 $0.6K$，该类必然获得唯一多数，故可直接计为判对。逐个加入邻居即可得到整条曲线。最高分并列时，优先取不小于 3 的最小并列值，否则取最小并列值。两种距离同分时选欧氏距离。
+\shot[.96]{sweep}{欧氏距离下的验证曲线与当前参数的评测结果}{Validation curve for Euclidean distance and results for the active setting}
+在“优化评测”页切换至欧氏距离，用加减键将 $K$ 调至 5，也可直接输入后按回车。图~\ref{fig:sweep} 显示，当前配置判对 72 条，准确率为 83.72\%。点“查看全部 K”可观察完整曲线，切回局部视图可比较相邻取值。右侧推荐值始终取自两种距离的比较结果，按“应用推荐”才会替换当前设置。
+
+\newpage
+\subsection{验证结果与曲线后段的零值}
+\tabhead{grid}{不同距离与邻居数下的验证结果（每组 86 条）}{Selected validation results out of 686 configurations}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}\toprule
+距离 & $K$ & 正确 & 错分 & 未确定 & 准确率（\%） & 宏 F1（\%）\\\midrule
+曼哈顿 & 1 & 72 & 14 & 0 & 83.72 & 83.60\\
+曼哈顿 & 2 & 69 & 5 & 12 & 80.23 & 85.86\\
+曼哈顿 & 3 & 76 & 8 & 2 & 88.37 & 89.33\\
+曼哈顿 & 5 & 75 & 6 & 5 & 87.21 & 89.70\\
+曼哈顿 & 7 & 71 & 5 & 10 & 82.56 & 87.55\\
+欧氏 & 1 & 72 & 14 & 0 & 83.72 & 83.65\\
+欧氏 & 3 & 75 & 9 & 2 & 87.21 & 88.23\\
+欧氏 & 5 & 72 & 7 & 7 & 83.72 & 87.22\\\bottomrule
+\end{tabular*}\tabend
+
+表~\ref{tab:grid} 中，两种距离均在 $K=3$ 时达到各自最高验证准确率，曼哈顿距离多判对 1 条。固定曼哈顿距离，将 $K$ 从 3 调至 7，达到 60\% 票比所需的最低票数由 2 票升至 5 票。错分减少 3 条，未确定却增加 8 条，最终少判对 5 条。尽管 $K=5$ 时宏平均 F1 略高，按验证准确率仍选 $K=3$。
+
+将曼哈顿距离下的 $K$ 调至 7，页面自动显示 71 条正确、5 条错分、10 条未确定，与表~\ref{tab:grid} 一致。按“应用推荐”恢复 $K=3$，选择“当前验证”后得到图~\ref{fig:validation}。
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=\linewidth,trim={18bp 67bp 18bp 438bp},clip]{validation.png}
+\bicap{validation}{曼哈顿距离、$K=3$ 时的验证集混淆矩阵}{Validation matrix for Manhattan distance with $K=3$}
+\end{minipage}\par\medskip
+图~\ref{fig:validation} 中，四类样本分别判对 18、21、18 和 19 条，合计 76 条。另有 8 条错分和 2 条未确定，后两者均保留在准确率分母中。
+
+训练集中音乐类最多，共 90 条，故 $\rho\leq\min(1,90/K)$。当 $K\geq151$ 时，即使 90 票全部投给音乐，票比也低于 60\%。实测曼哈顿距离下从 $K=142$ 起已无样本达到门槛，曲线随之降为零。
+
+\newpage
+\section{评测方法与实验结果}
+\subsection{从逐条预测到混淆矩阵}
+\code{Evaluate_Dataset.vi} 按输入特征表逐行调用分类程序，获得与真实标签一一对应的预测数组。图~\ref{fig:Evaluate} 中的 \code{Evaluate.vi} 初始化一个四行五列的计数矩阵 $C$，行号表示真实类别，前四列表示预测类别，最后一列收集预测值为 $-1$ 的样本。每处理一条录音，矩阵中只有一个元素加一。
+\shot{Evaluate}{正确数统计、混淆矩阵累加与分类别召回率计算}{Correct counts, confusion matrix updates and class recalls}
+
+设行和 $n_c=\sum_{j=0}^{4}C_{cj}$，前四列的列和 $p_c=\sum_{i=0}^{3}C_{ic}$，总数 $n=\sum_{c=0}^{3} n_c$。总体准确率、各类精确率、召回率及 F1 按以下定义计算\cite{sokolova}。
+\begin{equation}
+\mathrm{Acc}=\frac{\sum_{c=0}^{3}C_{cc}}{n},\quad
+P_c=\frac{C_{cc}}{p_c},\quad R_c=\frac{C_{cc}}{n_c},\quad
+F_{1,c}=\frac{2C_{cc}}{n_c+p_c}.
+\end{equation}
+宏平均对四个类别的指标取算术平均，例如 $\mathrm{Macro\text{-}F1}=\frac14\sum_{c=0}^{3}F_{1,c}$。某类没有预测样本时，本文汇总其精确率按零计。两套评测数据均含四个真实类别。未确定样本进入对应行的总数，不作为第五个真实类别参与宏平均。前面板给出准确率与分类别召回率，精确率和 F1 由相同矩阵另行计算。
+
+\subsection{批量结果与单文件路径的交叉检查}
+批量评测直接读表，单条识别从 WAV 文件开始。为检查两者是否一致，固定推荐参数，分别对 86 条验证录音和 107 条测试录音执行主程序识别，逐条核对特征、预测类别、票比及最近邻距离。根据 193 条记录重建的两张混淆矩阵与批量页面一致，验证集判对 76 条，测试集判对 93 条。
+
+\newpage
+\subsection{固定参数后的测试结果}
+固定曼哈顿距离和 $K=3$，按“运行测试集评测”。图~\ref{fig:test} 右上方的 \ValAcc{} 来自 86 条验证录音，右下方的 \TestAcc{} 来自 107 条测试录音。两次评测均以相同的 343 条训练录音作为候选近邻。
+\shot{test}{测试集的四类混淆矩阵、总体准确率及各类召回率}{Test confusion matrix, overall accuracy and per-class recalls}
+\tabhead{result}{依据测试集混淆矩阵计算的各类别指标}{Class-wise metrics computed from the test matrix}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr rrr@{}}\toprule
+类别 & 真实数 & 预测数 & 正确数 & 精确率（\%） & 召回率（\%） & F1（\%）\\\midrule
+人声 & 24 & 23 & 22 & 95.65 & 91.67 & 93.62\\
+鼓掌 & 28 & 36 & 28 & 77.78 & 100.00 & 87.50\\
+敲击 & 27 & 19 & 19 & 100.00 & 70.37 & 82.61\\
+音乐 & 28 & 25 & 24 & 96.00 & 85.71 & 90.57\\\midrule
+宏平均 & --- & --- & --- & 92.36 & 86.94 & 88.57\\\bottomrule
+\end{tabular*}\tabend
+
+对角线合计 $22+28+19+24=93$ 条，准确率为 $93/107=\TestAcc$。四类预测数相加为 103，另有 4 条未确定。28 条鼓掌全部检出，但 36 条鼓掌预测中有 1 条人声、4 条敲击和 3 条音乐，故鼓掌精确率为 $28/36=77.78\%$。敲击的召回率最低，有 5 条错分，另有 3 条未确定。
+
+\newpage
+\section{误判分析与系统边界}
+\subsection{鼓掌误报与近邻距离分析}
+测试集的 10 条错分中有 8 条被判为鼓掌。四条敲击误报集中在 \code{knocking_s01} 和 \code{knocking_s59} 两组，三条音乐误报来自 \code{mu_s04} 的第 2、3、5 段。另有 4 条录音因三票分散而未确定。以下选取一个三票一致但仍然判错的例子，分析距离排序。
+
+\par\medskip\noindent\begin{minipage}{\linewidth}\centering
+\includegraphics[width=.96\linewidth,trim={20bp 65bp 20bp 190bp},clip]{errorcase.png}
+\bicap{errorcase}{音乐文件 \code{music_f4_s04_p05.wav} 被判为鼓掌}{A music clip incorrectly assigned to applause}
+\end{minipage}\par\medskip
+图~\ref{fig:errorcase} 中的音乐样本离最近鼓掌片段仅 2.8571。前三个邻居均为鼓掌，票比与图~\ref{fig:class} 中的正确判决相同。继续向后查找，直到第六名才出现音乐。因此，将邻居数从 3 增至 5，仍会把这条录音判为鼓掌。
+
+\tabhead{contrib}{两条候选近邻对曼哈顿距离的分项贡献}{Contributions to Manhattan distance by feature pair}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}\toprule
+邻居 & 均方根 & 过零率 & 峰峰值 & 质心 & 带宽 & 滚降 & 合计\\\midrule
+最近鼓掌 & 0.775 & 0.139 & 0.392 & 0.266 & 1.123 & 0.162 & 2.857\\
+最近音乐 & 0.742 & 0.558 & 0.939 & 0.562 & 0.664 & 0.615 & 4.081\\\bottomrule
+\end{tabular*}\tabend
+表中每项为一对统计量的标准化绝对差之和，合计用未舍入值计算。最近的鼓掌录音是 \code{applause_f4_s189830_p01.wav}，最近的音乐为 \code{music_s031.wav}。后者在均方根和谱带宽上更接近待测录音，但在峰峰值、过零率、谱质心及滚降频率上的差距更大，最终总距离多出约 1.224。要确定误判是否与打击乐成分有关，还需回听原始录音。
+
+\newpage
+\subsection{输入异常与边界测试}
+单条识别还可能在分类前停止。为区分输入异常、投票分歧和正常判决，先加载一段可识别的鼓掌录音，再更换为表~\ref{tab:check} 中的测试文件，观察状态栏和上一次结果是否还被保留。工程自带的这些功能测试文件不计入分类准确率。
+\tabhead{check}{功能测试文件及主程序响应}{Functional checks using diagnostic WAV files}
+\begin{tabularx}{\linewidth}{@{}C{46mm}Y@{}}\toprule
+文件 & \multicolumn{1}{c@{}}{检查内容与观察结果}\\\midrule
+\code{tone_1000_16k_2s.wav} & 以 16\,kHz 读取两秒正弦信号，频谱峰值落在 1000\,Hz。\\
+\code{silence.wav} & 无有效幅度变化，主程序提示静音，票比清零。\\
+\code{stereo_antiphase.wav} & 双声道合并后相消，进入静音提示，未沿用前次票比。\\
+\code{wrong_rate_44100.wav} & 检出 44.1\,kHz 采样率，提示使用 16\,kHz 音频，停止分类。\\\bottomrule
+\end{tabularx}\tabend
+采样率会改变一帧信号所覆盖的时间。以 400 点为一帧，采样率从 16\,kHz 变为 44.1\,kHz 后，帧长将由 25\,ms 缩至约 9.07\,ms，频谱覆盖范围也随之变化。若要兼容其他采样率，应先统一重采样，再校核频率读数。
+
+连续按两次加键、两次减键，$K$ 依次由 3 变为 4、5、4、3。输入 $-5$ 和 345 后，“当前 K”分别回到 1 和 343，继续按减键或加键均未越界。输入 5.7 后显示 6。取上限 343 时，验证集 86 条录音均为未确定，与票比上界的推算相符。
+
+\subsection{验证与测试结果的差异及局限}
+按推荐配置，验证准确率为 \ValAcc{}，测试准确率为 \TestAcc{}，两者相差约 1.46 个百分点。测试集中的 32 条旧录音判对 28 条，75 条补充录音判对 65 条。两部分来自不同的采样过程，不能把差异直接归因于单一的类别或录制条件。
+
+按票数分组，测试集中三票一致的 88 条录音仍有 6 条错分。另有 15 条录音获得两票，其中 11 条判对。若只统计给出明确类别的 103 条，准确率会升至 90.29\%，但这会忽略 4 条未确定录音。本文以全部 107 条作为分母。
+
+本次测试保留了早期实验中的部分录音，不能视作全新的外部评测。波形匹配可以识别部分重复片段，但未必能把同一原始录音中互不重叠的片段联系起来。后续需补充曲目、说话人及采集批次等标识，再按真实来源验证。
+
+\newpage
+\section{结论与后续工作}
+本次设计完成了从 WAV 读取、波形检查、逐帧测量到四类声音判别与批量评价的 LabVIEW 程序。以一段两秒的鼓掌录音为例，32\,000 个采样点经分帧得到 159 组测量值，汇总为十二维特征。由训练表独立求得的最近邻距离为 2.713423，与识别页面及导出文件相符。用同一条录音贯穿各模块，使波形、特征值和类别之间的关系能够逐项核对。
+
+在 536 条录音上，按验证准确率选出曼哈顿距离和 $K=3$。测试集 107 条中，93 条判对、10 条错分、4 条未确定，宏平均 F1 为 \TestF{}。鼓掌的召回率为 100\%，但精确率仅为 77.78\%。在 8 条鼓掌误报中，敲击和音乐合计占 7 条，说明区分这些声音仍是主要难点。
+
+下一步可对敲击、掌声和节奏明显的音乐分别标注冲击声出现的时刻。若只打乱已提取的帧特征顺序，当前六组均值和标准差均不变，节奏信息也随之丢失。可引入相邻帧频谱变化量或短时能量自相关，在相同分组下比较敲击召回率与鼓掌精确率能否同时改善。
+
+同一声源的多段录音可能同时进入最近的三个邻居。后续还可限制每个声源只贡献一票，与当前按片段投票的结果比较。参数和投票规则应在开发集内部确定，再用预留的新声源评测，以减小多次试验造成的选择偏差\cite{cawley}。
+
+
+
+\newpage
+\begingroup
+\fontsize{11bp}{13.2bp}\selectfont
+\begin{thebibliography}{10}
+\raggedright\setlength{\itemsep}{8pt}
+\bibitem{dcase} MESAROS A, HEITTOLA T. Sound event detection in real life audio[EB/OL]. DCASE 2016 Challenge, Task 3 [2026-12-14]. \href{https://dcase.community/challenge2016/task-sound-event-detection-in-real-life-audio}{Task description and annotation procedure}.
+\bibitem{piczak} PICZAK K J. ESC: Dataset for environmental sound classification[C]//Proceedings of the 23rd ACM International Conference on Multimedia. New York: ACM, 2015: 1015--1018. \doi{10.1145/2733373.2806390}. \href{https://github.com/karolpiczak/ESC-50}{ESC-50 dataset documentation}.
+\bibitem{cowling} COWLING M, SITTE R. Comparison of techniques for environmental sound recognition[J]. Pattern Recognition Letters, 2003, 24(15): 2895--2907. \doi{10.1016/S0167-8655(03)00147-8}.
+\bibitem{tz} TZANETAKIS G, COOK P. Musical genre classification of audio signals[J]. IEEE Transactions on Speech and Audio Processing, 2002, 10(5): 293--302. \doi{10.1109/TSA.2002.800560}.
+\bibitem{salamon} SALAMON J, BELLO J P. Deep convolutional neural networks and data augmentation for environmental sound classification[J]. IEEE Signal Processing Letters, 2017, 24(3): 279--283. \doi{10.1109/LSP.2017.2657381}.
+\bibitem{cover} COVER T M, HART P E. Nearest neighbor pattern classification[J]. IEEE Transactions on Information Theory, 1967, 13(1): 21--27. \doi{10.1109/TIT.1967.1053964}.
+\bibitem{ni} NATIONAL INSTRUMENTS. Application Design Patterns: State Machines[EB/OL]. [2026-12-14]. \href{https://www.ni.com/en/support/documentation/supplemental/16/simple-state-machine-template-documentation.html}{NI Documentation, Simple State Machine Template}.
+\bibitem{harris} HARRIS F J. On the use of windows for harmonic analysis with the discrete Fourier transform[J]. Proceedings of the IEEE, 1978, 66(1): 51--83. \doi{10.1109/PROC.1978.10837}.
+\bibitem{cawley} CAWLEY G C, TALBOT N L C. On over-fitting in model selection and subsequent selection bias in performance evaluation[J]. Journal of Machine Learning Research, 2010, 11: 2079--2107. \href{https://www.jmlr.org/papers/volume11/cawley10a/cawley10a.pdf}{JMLR 论文全文}.
+\bibitem{sokolova} SOKOLOVA M, LAPALME G. A systematic analysis of performance measures for classification tasks[J]. Information Processing \& Management, 2009, 45(4): 427--437. \doi{10.1016/j.ipm.2009.03.002}.
+\end{thebibliography}
+\endgroup
+\end{document}
